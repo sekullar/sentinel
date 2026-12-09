@@ -31,20 +31,20 @@ def _normalize_datetime(dt_str: str) -> str:
 
 
 def _get_service():
+    """Gmail girişiyle aynı Google hesabını kullanır (ayrı credentials.json gerekmez)."""
+    from core import gmail_auth
+
     creds = None
-    if os.path.exists(TOKEN_PATH):
-        creds = Credentials.from_authorized_user_file(TOKEN_PATH, SCOPES)
-
-    if not creds or not creds.valid:
-        if creds and creds.expired and creds.refresh_token:
-            creds.refresh(Request())
-        else:
-            flow = InstalledAppFlow.from_client_secrets_file(CREDENTIALS_PATH, SCOPES)
-            creds = flow.run_local_server(port=0)
-        with open(TOKEN_PATH, "w") as f:
-            f.write(creds.to_json())
-
-    return build("calendar", "v3", credentials=creds)
+    for email in gmail_auth.list_accounts():
+        creds = gmail_auth.load_credentials(email)
+        if creds is not None:
+            break
+    if creds is None:
+        raise RuntimeError(
+            "Google girişi yapılmamış. Kullanıcıya arayüzden Gmail bölümünde 'Hesap ekle' ile giriş yapmasını söyle "
+            "(takvim izni de aynı girişle verilir)."
+        )
+    return build("calendar", "v3", credentials=creds, cache_discovery=False)
 
 
 def list_upcoming(query: str = "") -> str:

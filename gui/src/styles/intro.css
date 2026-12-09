@@ -1,0 +1,540 @@
+/* ==========================================================================
+   Sentinel Opening Sequence — "Kuzeyi Bulmak" (Finding North)
+   Compositor-only on large surfaces (transform/opacity, zero filter: blur).
+   ========================================================================== */
+
+@property --r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.intro {
+  --intro-dial-a-peak: 1;
+  --intro-vignette: rgba(0, 0, 0, 0.16);
+
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  color: var(--text);
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  contain: layout style;
+}
+
+.app.theme-light .intro {
+  --intro-dial-a-peak: 0.7;
+  --intro-vignette: rgba(19, 32, 48, 0.045);
+}
+
+@media (prefers-color-scheme: light) {
+  .app.theme-system .intro {
+    --intro-dial-a-peak: 0.7;
+    --intro-vignette: rgba(19, 32, 48, 0.045);
+  }
+}
+
+/* Iris veil (z-index 1, solid background + optional subtle static radial vignette) */
+.intro__veil {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background-color: var(--bg);
+  background-image: radial-gradient(
+    ellipse 82% 76% at 50% 50%,
+    transparent 56%,
+    var(--intro-vignette) 100%
+  );
+  pointer-events: none;
+}
+
+.intro__veil--iris {
+  --cx: 50%;
+  --cy: 50%;
+  --r: 0px;
+  --soft: calc(var(--r) * 0.18 + min(var(--r), 10px));
+  mask-image: radial-gradient(
+    circle at var(--cx) var(--cy),
+    transparent var(--r),
+    #000 calc(var(--r) + var(--soft))
+  );
+  -webkit-mask-image: radial-gradient(
+    circle at var(--cx) var(--cy),
+    transparent var(--r),
+    #000 calc(var(--r) + var(--soft))
+  );
+}
+
+/* Centered stage above veil (z-index 2) */
+.intro__stage {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+/* FLIP flight split into X and Y/scale layers for subtle arc */
+.intro__flight-x {
+  grid-area: 1 / 1;
+  position: relative;
+  will-change: transform;
+}
+
+.intro__flight-y {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  display: grid;
+  place-items: center;
+  transform-origin: 50% 50%;
+  overflow: visible;
+  will-change: transform;
+}
+
+/* Two-layer compass dial (A = far, B = near) */
+.intro__dial {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.intro__dial--a {
+  width: var(--dial-d0);
+  height: var(--dial-d0);
+  left: 50%;
+  top: 50%;
+  transform-origin: 50% 50%;
+  animation:
+    intro-dial-a-opacity 900ms linear 0ms both,
+    intro-dial-a-size 900ms var(--ease-compass) 150ms both;
+}
+
+.intro__dial--b {
+  width: 112px;
+  height: 112px;
+  left: 0;
+  top: 0;
+  transform-origin: 50% 50%;
+  animation:
+    intro-fade-in 300ms linear 600ms both,
+    intro-dial-b-transform 900ms var(--ease-compass) 150ms both;
+}
+
+.intro__minor {
+  opacity: 0.38;
+}
+
+.intro--locked .intro__minor {
+  animation: intro-tick-out 140ms var(--ease-heading) var(--d) both;
+}
+
+.intro__ring-flash {
+  opacity: 0;
+}
+
+.intro--locked .intro__ring-flash {
+  animation: intro-ring-flash 420ms linear 0ms both;
+}
+
+.intro__north {
+  opacity: 0;
+}
+
+.intro--locked .intro__north {
+  animation: intro-north-lock 360ms linear 0ms both;
+}
+
+/* Centered emblem (112px, static base overridden by intro timeline) */
+.intro__emblem {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  pointer-events: none;
+}
+
+.intro__emblem .emblem__svg {
+  overflow: visible;
+}
+
+.intro__emblem .emblem__compass {
+  transform-box: view-box;
+  transform-origin: 32px 32px;
+  animation:
+    intro-fade-in 300ms linear 600ms both,
+    intro-dial-b-transform 900ms var(--ease-compass) 150ms both;
+}
+
+/* Heavy brass compass needle damped oscillation around dial center (32, 32) */
+.intro__emblem .emblem__sway {
+  transform-box: view-box;
+  transform-origin: 32px 32px;
+  animation: intro-needle 1100ms linear 0ms both;
+}
+
+.intro__emblem .emblem__cane {
+  animation: intro-cane-fade 800ms linear 200ms both;
+}
+
+.intro--locked .intro__emblem .emblem__cane {
+  animation: intro-cane-lock 60ms var(--ease-heading) 0ms both;
+}
+
+.intro__emblem .emblem__tip-group,
+.intro__emblem .emblem__waves,
+.intro__emblem .emblem__wave,
+.intro__emblem .emblem__tip-breath,
+.intro__emblem .emblem__tip-glow,
+.intro__emblem .emblem__tip-core {
+  transform-box: view-box;
+  transform-origin: 24.16px 51.23px;
+}
+
+.intro__emblem .emblem__tip-breath {
+  opacity: 0.45;
+}
+
+.intro--locked .intro__emblem .emblem__tip-breath {
+  animation: intro-tip-breath-lock 60ms var(--ease-heading) 0ms both;
+}
+
+.intro--locked .intro__emblem .emblem__tip-core {
+  animation: intro-tip-core-lock 240ms linear 0ms both;
+}
+
+.intro--locked .intro__emblem .emblem__tip-glow {
+  animation: intro-tip-glow-lock 240ms linear 0ms both;
+}
+
+.intro__emblem .emblem__waves {
+  opacity: 1;
+}
+
+.intro__emblem .emblem__wave--1 {
+  opacity: 0;
+}
+
+.intro__emblem .emblem__wave--2 {
+  display: none;
+}
+
+.intro--locked .intro__emblem .emblem__wave--1 {
+  animation: intro-wave-lock 360ms var(--ease-heading) 0ms both;
+}
+
+/* Wordmark (outside flight, mono 11px, letter-spacing .42em, opacity .72) */
+.intro__word {
+  grid-area: 1 / 1;
+  margin: 158px 0 0;
+  padding-left: 0.42em;
+  font-family: var(--font-data);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.42em;
+  line-height: 1;
+  color: var(--text);
+  pointer-events: none;
+  animation: intro-word-in 300ms var(--ease-heading) 1250ms both;
+}
+
+/* Skip hint (bottom center, 11px, opacity .35 at 600ms) */
+.intro__hint {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 2;
+  margin: 0;
+  transform: translateX(-50%);
+  font-family: var(--font-data);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--text);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: intro-hint-in 300ms var(--ease-heading) 600ms both;
+}
+
+/* Settled post-lock state used right before fast-skip handoff */
+.intro--settled,
+.intro--settled * {
+  animation: none !important;
+}
+
+.intro--settled .intro__dial--a {
+  opacity: 0;
+}
+
+.intro--settled .intro__dial--b {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+.intro--settled .intro__minor {
+  opacity: 0;
+}
+
+.intro--settled .intro__ring-flash {
+  opacity: 0;
+}
+
+.intro--settled .intro__north {
+  opacity: 0.8;
+}
+
+.intro--settled .intro__emblem .emblem__compass {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+.intro--settled .intro__emblem .emblem__sway {
+  transform: rotate(0deg);
+}
+
+.intro--settled .intro__emblem .emblem__cane {
+  opacity: 1;
+}
+
+.intro--settled .intro__emblem .emblem__tip-breath {
+  opacity: 1;
+}
+
+.intro--settled .intro__emblem .emblem__tip-core,
+.intro--settled .intro__emblem .emblem__tip-glow {
+  transform: scale(1);
+}
+
+.intro--settled .intro__emblem .emblem__wave--1 {
+  opacity: 0;
+}
+
+.intro--settled .intro__word,
+.intro--settled .intro__hint {
+  opacity: 0;
+}
+
+/* ---------- App Shell Handoff & Stagger ---------- */
+.app--intro-playing .header-brand .emblem__mark,
+.app--intro-handoff .header-brand .emblem__mark {
+  opacity: 0;
+}
+
+.app--intro-playing [data-intro-stagger] {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.app--intro-handoff [data-intro-stagger] {
+  animation: intro-ui-in 260ms var(--ease-heading)
+    calc(300ms + var(--si, 0) * 40ms) both;
+}
+
+.app--intro-handoff.intro-fast [data-intro-stagger] {
+  animation-delay: calc(var(--si, 0) * 20ms);
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes intro-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* NOTE: Chromium ignores var() inside @keyframes animation-timing-function,
+ * silently falling back to the animation's base timing function. Per-keyframe
+ * timing functions below keep literal values synchronized with tokens.css. */
+@keyframes intro-dial-a-opacity {
+  0% {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0, 0, 1); /* --ease-heading */
+  }
+  38.89% {
+    opacity: var(--intro-dial-a-peak, 1);
+    animation-timing-function: linear;
+  }
+  66.67% {
+    opacity: var(--intro-dial-a-peak, 1);
+    animation-timing-function: linear;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes intro-dial-a-size {
+  0% {
+    width: var(--dial-d0);
+    height: var(--dial-d0);
+    transform: translate(-50%, -50%) rotate(-24deg);
+  }
+  100% {
+    width: 112px;
+    height: 112px;
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+}
+
+@keyframes intro-dial-b-transform {
+  0% {
+    transform: scale(var(--dial-b-start)) rotate(-24deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes intro-needle {
+  0%,
+  18.18% {
+    transform: rotate(-38deg);
+    animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); /* --ease-search */
+  }
+  45.45% {
+    transform: rotate(10.5deg);
+    animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); /* --ease-search */
+  }
+  72.73% {
+    transform: rotate(-2.8deg);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); /* --ease-in-out */
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes intro-cane-fade {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 0.85;
+  }
+}
+
+@keyframes intro-cane-lock {
+  from {
+    opacity: 0.85;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes intro-tip-breath-lock {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes intro-tip-core-lock {
+  0% {
+    transform: scale(1);
+    animation-timing-function: cubic-bezier(0.2, 0, 0, 1); /* --ease-heading */
+  }
+  25% {
+    transform: scale(1.35);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); /* --ease-settle */
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes intro-tip-glow-lock {
+  0% {
+    transform: scale(1);
+    animation-timing-function: cubic-bezier(0.2, 0, 0, 1); /* --ease-heading */
+  }
+  25% {
+    transform: scale(1.15);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); /* --ease-settle */
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes intro-wave-lock {
+  from {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.8);
+  }
+}
+
+@keyframes intro-ring-flash {
+  0% {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0, 0, 1); /* --ease-heading */
+  }
+  14.29% {
+    opacity: 0.55;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); /* --ease-settle */
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes intro-north-lock {
+  0% {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0, 0, 1); /* --ease-heading */
+  }
+  16.67% {
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); /* --ease-settle */
+  }
+  100% {
+    opacity: 0.8;
+  }
+}
+
+@keyframes intro-tick-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes intro-word-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 0.72;
+    transform: translateY(0);
+  }
+}
+
+@keyframes intro-hint-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.35;
+  }
+}
+
+@keyframes intro-ui-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

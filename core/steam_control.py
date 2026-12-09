@@ -28,11 +28,61 @@ def _parse_library_folders(steamapps_dir: str) -> list[str]:
         content = f.read()
 
     for match in re.finditer(r'"path"\s*"([^"]+)"', content):
-        raw_path = match.group(1).replace("\\\\", "\\")
+        raw_path = _to_local_path(match.group(1).replace("\\\\", "\\"))
         extra = os.path.join(raw_path, "steamapps")
         if os.path.isdir(extra) and extra not in paths:
             paths.append(extra)
     return paths
+
+
+def _to_local_path(windows_path: str) -> str:
+    """vdf'teki yollar Windows biçiminde (D:\\SteamLibrary). WSL'den bakarken /mnt/d/SteamLibrary
+    olmalı; yoksa C: dışındaki kütüphanelerdeki oyunlar hiç görünmez."""
+    m = re.match(r"^([A-Za-z]):[\\/](.*)$", windows_path)
+    if platform.system() == "Windows" or not m:
+        return windows_path
+    return f"/mnt/{m.group(1).lower()}/" + m.group(2).replace("\\", "/")
+
+
+def _normalize(name: str) -> str:
+    """'Battlefield™ V' -> 'battlefield v', 'Counter-Strike 2' -> 'counter strike 2'."""
+    return re.sub(r"\s+", " ", re.sub(r"[^\w\s]", " ", name.lower())).strip()
+
+
+def _acronym(name: str) -> str:
+    """'counter strike 2' -> 'cs2', 'red dead redemption 2' -> 'rdr2' (sayılar olduğu gibi kalır)."""
+    return "".join(w if w.isdigit() else w[0] for w in _normalize(name).split())
+
+
+def find_game(query: str, games: dict) -> "str | None":
+    """Kullanıcının dediği isme en uygun yüklü oyun adını bulur: tam/alt dize eşleşmesi, sonra kısaltma."""
+    q = _normalize(query)
+    if not q:
+        return None
+    for name in games:
+        n = _normalize(name)
+        if q == n:
+            return name
+    for name in games:
+        n = _normalize(name)
+        if q in n or n in q:
+            return name
+    compact = q.replace(" ", "")
+    for name in games:
+        if compact == _acronym(name):
+            return name
+    if len(compact) >= 3:   # 'spiderman' -> 'marvel s spider man remastered'
+        for name in games:
+            if compact in _normalize(name).replace(" ", ""):
+                return name
+    return None
+
+
+def list_games(query: str = "") -> str:
+    games = _list_installed_games()
+    if not games:
+        return "ERROR: Steam kütüphanesi bulunamadı (steamapps klasörü tespit edilemedi)"
+    return f"{len(games)} yüklü oyun: " + ", ".join(sorted(games))
 
 
 def _list_installed_games() -> dict[str, str]:
@@ -63,12 +113,11 @@ def launch_game(game_name: str) -> str:
     if not games:
         return "ERROR: Steam kütüphanesi bulunamadı (steamapps klasörü tespit edilemedi)"
 
-    query = game_name.lower().strip()
-    match = next((name for name in games if query in name or name in query), None)
+    match = find_game(game_name, games)
 
     if not match:
-        sample = ", ".join(list(games.keys())[:10])
-        return f"ERROR: empty_result - '{game_name}' kütüphanede bulunamadı. Yüklü olanlardan bazıları: {sample}"
+        return (f"ERROR: empty_result - '{game_name}' kütüphanede bulunamadı. "
+                f"Yüklü oyunların tamamı: {', '.join(sorted(games))}")
 
     appid = games[match]
     uri = f"steam://run/{appid}"
@@ -77,8 +126,11 @@ def launch_game(game_name: str) -> str:
         if platform.system() == "Windows":
             os.startfile(uri)
         else:
-            # WSL içinden Windows'a - cmd.exe üzerinden URI'yi tetikle
-            subprocess.run(["cmd.exe", "/c", "start", "", uri], check=True)
+            # WSL içinden Windows'a - cmd.exe üzerinden URI'yi tetikle. cwd bir Windows klasörü olmalı:
+            # proje \\wsl.localhost\... (UNC) yolunda çalışınca cmd.exe CLI'ye "UNC paths are not
+            # supported" uyarısı basıyordu.
+            subprocess.run(["cmd.exe", "/c", "start", "", uri], check=True, cwd="/mnt/c",
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     except Exception as e:
         return f"ERROR: oyun başlatılamadı ({e})"
 

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <style>
+    :root {
+      --s-accent: #4f9dde;
+      --s-cyan: #38d2ff;
+      --s-ink: #eaf0f8;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --s-accent: #1769aa;
+        --s-cyan: #1f88c9;
+        --s-ink: #132030;
+      }
+    }
+  </style>
+  <defs>
+    <linearGradient id="sc" x1="256" y1="80" x2="256" y2="432" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="var(--s-accent)"/>
+      <stop offset="100%" stop-color="var(--s-cyan)"/>
+    </linearGradient>
+    <radialGradient id="sg" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="var(--s-cyan)" stop-opacity="0.5"/>
+      <stop offset="45%" stop-color="var(--s-accent)" stop-opacity="0.2"/>
+      <stop offset="80%" stop-color="var(--s-accent)" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="var(--s-accent)" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="st" cx="38%" cy="34%" r="68%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="36%" stop-color="#9beeff"/>
+      <stop offset="74%" stop-color="var(--s-cyan)"/>
+      <stop offset="100%" stop-color="var(--s-accent)"/>
+    </radialGradient>
+  </defs>
+  <circle cx="256" cy="256" r="208" stroke="var(--s-ink)" stroke-width="10" stroke-opacity="0.22"/>
+  <line x1="256" y1="28.8" x2="256" y2="65.6" stroke="var(--s-ink)" stroke-width="11.6" stroke-linecap="round" stroke-opacity="0.42"/>
+  <line x1="256" y1="446.4" x2="256" y2="483.2" stroke="var(--s-ink)" stroke-width="11.6" stroke-linecap="round" stroke-opacity="0.42"/>
+  <line x1="28.8" y1="256" x2="65.6" y2="256" stroke="var(--s-ink)" stroke-width="11.6" stroke-linecap="round" stroke-opacity="0.42"/>
+  <line x1="446.4" y1="256" x2="483.2" y2="256" stroke="var(--s-ink)" stroke-width="11.6" stroke-linecap="round" stroke-opacity="0.42"/>
+  <path
+    d="M 339.2 155.68 C 356.8 102.48, 243.68 67.2, 224.4 126.64 C 210.08 170.8, 303.36 209.04, 284.56 266.96 C 269.76 312.72, 228.56 364.56, 193.28 409.84"
+    stroke="url(#sc)"
+    stroke-width="38.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <circle cx="193.28" cy="409.84" r="97.6" fill="url(#sg)"/>
+  <circle cx="193.28" cy="409.84" r="26.8" fill="url(#st)"/>
+  <circle cx="186.48" cy="403.04" r="8.8" fill="#ffffff" fill-opacity="0.9"/>
+</svg>

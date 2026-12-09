@@ -1,0 +1,9 @@
+{
+  "name": "sentinel-desktop",
+  "productName": "Sentinel",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Sentinel masaüstü uygulaması: main.py, WhatsApp köprüsü ve arayüzü birlikte başlatır",
+  "main": "main.js",
+  "author": "Ahmet Efe Korkmaz"
+}

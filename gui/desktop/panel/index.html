@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'">
+<title>Sentinel — Bağlantılar</title>
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+<header>
+  <h1>Bağlantılar</h1>
+  <p class="sub">Sentinel'in arka plan servisleri ve oturum gerektiren eklentiler</p>
+</header>
+
+<main>
+  <section aria-labelledby="h-conn">
+    <h2 id="h-conn">Eşleştirme</h2>
+    <div id="connectors" class="grid"></div>
+  </section>
+
+  <section aria-labelledby="h-svc">
+    <h2 id="h-svc">Servisler</h2>
+    <div id="services" class="list"></div>
+  </section>
+
+  <section aria-labelledby="h-log" class="logs">
+    <div class="log-head">
+      <h2 id="h-log">Günlük</h2>
+      <select id="log-pick" aria-label="Hangi servisin günlüğü"></select>
+    </div>
+    <pre id="log" tabindex="0" aria-live="off"></pre>
+  </section>
+</main>
+<script src="panel.js"></script>
+</body>
+</html>

@@ -1,0 +1,2373 @@
+/* ==========================================================================
+   Sentinel Motion Language
+   Compositor-only rule: transform and opacity ONLY (zero filter/blur anims).
+   ========================================================================== */
+
+/* Emblem animations — Baston concept (transform/opacity only; static in lite/reduced-motion) */
+.emblem__compass,
+.emblem__compass-ticks,
+.emblem__needle {
+  transform-box: view-box;
+  transform-origin: 32px 32px;
+}
+
+.emblem__needle {
+  transform: rotate(0deg);
+}
+
+.emblem__sway {
+  transform-box: view-box;
+  transform-origin: 36.01px 17.03px;
+}
+
+.emblem--compact .emblem__sway {
+  transform-origin: 36.61px 14.78px;
+}
+
+.emblem__cane {
+  transform-box: view-box;
+  transform-origin: 36.01px 12px;
+}
+
+.emblem__tip-group,
+.emblem__waves,
+.emblem__wave,
+.emblem__wake-wave,
+.emblem__tip-breath,
+.emblem__tip-glow,
+.emblem__tip-core {
+  transform-box: view-box;
+  transform-origin: 24.16px 51.23px;
+}
+
+.emblem__wake-wave {
+  opacity: 0;
+  transform: scale(1);
+  pointer-events: none;
+}
+
+.emblem--compact .emblem__tip-group,
+.emblem--compact .emblem__tip-breath,
+.emblem--compact .emblem__tip-glow,
+.emblem--compact .emblem__tip-core {
+  transform-origin: 22.98px 54.11px;
+}
+
+.emblem__waves {
+  opacity: 0;
+}
+
+.emblem__tip-glow {
+  opacity: 0.72;
+}
+
+.emblem__tip-spark {
+  opacity: 0.85;
+}
+
+.emblem--animated .emblem__compass-ticks {
+  animation: emblem-compass-turn 72s linear infinite;
+}
+
+.emblem--animated .emblem__sway {
+  animation: emblem-cane-sway 6s ease-in-out infinite;
+}
+
+.emblem--animated .emblem__tip-breath {
+  animation: emblem-tip-breathe 3.8s ease-in-out infinite;
+}
+
+.emblem--animated .emblem__tip-glow {
+  opacity: 0.72;
+}
+
+.emblem--animated .emblem__tip-core {
+  opacity: 0.92;
+}
+
+.emblem--animated .emblem__tip-spark {
+  opacity: 0.85;
+}
+
+.emblem--animated .emblem__waves {
+  opacity: 0;
+}
+
+.emblem--animated .emblem__wave--1 {
+  animation: emblem-tip-wave 1.8s var(--ease-out) infinite;
+}
+
+.emblem--animated .emblem__wave--2 {
+  animation: emblem-tip-wave 1.8s var(--ease-out) -0.9s infinite;
+}
+
+/* ---------- 2.5 Theme Iris View Transition (scoped ONLY to active theme switch) ---------- */
+:root.theme-iris-transition::view-transition-old(root),
+:root.theme-iris-transition::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+:root.theme-iris-transition::view-transition-old(root) {
+  z-index: 1;
+}
+
+:root.theme-iris-transition::view-transition-new(root) {
+  z-index: 2;
+  animation: theme-iris-reveal 460ms var(--ease-iris) both;
+}
+
+@keyframes theme-iris-reveal {
+  from {
+    clip-path: circle(
+      0px at var(--theme-iris-x, 50%) var(--theme-iris-y, 50%)
+    );
+  }
+  to {
+    clip-path: circle(
+      var(--theme-iris-r, 150vmax) at var(--theme-iris-x, 50%) var(--theme-iris-y, 50%)
+    );
+  }
+}
+
+/* ---------- 3. Shared Component Transitions & Keyframes ---------- */
+
+/* Header theme toggle icon cross-fade (<=150ms) + kilit-tık settle */
+.header-theme-btn__icon {
+  transition:
+    opacity 140ms var(--ease-heading),
+    transform var(--dur-lock) var(--ease-lock);
+}
+
+/* Header connection emblem drift (disconnect), kilit-tık lock & 600ms sweep (reconnect) */
+.header-brand .emblem__compass {
+  transform: rotate(0deg);
+  transition: transform var(--dur-search) var(--ease-search);
+}
+
+.header-brand--drifted .emblem__compass {
+  transform: rotate(6deg);
+}
+
+.header-brand--drifted-static .emblem__compass {
+  transform: rotate(6deg);
+  transition: none;
+}
+
+.header-brand--locking .emblem__compass {
+  transition: none;
+  animation: header-emblem-lock var(--dur-lock) var(--ease-settle) 1 both;
+}
+
+.header-reconnect-sweep::after {
+  animation: header-reconnect-sweep 600ms var(--ease-heading) 1 forwards;
+}
+
+/* Header connection badge text symmetric cross-fade (<=150ms) */
+.header-connection__text--entering {
+  animation: header-crossfade-in 140ms var(--ease-heading) both;
+}
+
+.header-connection__text--exiting {
+  animation: header-crossfade-out 140ms var(--ease-heading) forwards;
+}
+
+/* Header wake needle bearing (active during wake turn / lite static posture) */
+.header-brand--wake-aimed .emblem__needle,
+.voice-flight-emblem--aimed .emblem__needle {
+  transform: rotate(-22deg);
+}
+
+/* Single-needle rule: pause idle header emblem loops while chat searches or voice/wake bridge is active */
+.app--chat-searching .app-header .emblem--animated .emblem__compass-ticks,
+.app--chat-searching .app-header .emblem--animated .emblem__sway,
+.app--chat-searching .app-header .emblem--animated .emblem__tip-breath,
+.app--chat-searching .app-header .emblem--animated .emblem__wave,
+.app--voice-open .app-header .emblem--animated .emblem__compass-ticks,
+.app--voice-open .app-header .emblem--animated .emblem__sway,
+.app--voice-open .app-header .emblem--animated .emblem__tip-breath,
+.app--voice-open .app-header .emblem--animated .emblem__wave,
+.app--wake-bridging .app-header .header-reconnect-sweep::after {
+  animation-play-state: paused;
+}
+
+/* Live-arriving user capsule ONLY (150ms short upward settle, --ease-lock) */
+.chat-msg--user.chat-msg--enter {
+  animation: chat-user-settle 150ms var(--ease-lock) both;
+}
+
+/* Live-arriving assistant meridian draw + 40ms staggered blocks (history stays static) */
+.chat-msg--assistant.chat-msg--enter > .chat-meridian {
+  animation: chat-meridian-draw var(--dur-move) var(--ease-compass) both;
+}
+
+.chat-msg__block--enter {
+  animation: chat-block-in var(--dur-lock) var(--ease-heading)
+    calc(40ms + var(--bi, 0) * 40ms) both;
+}
+
+/* Notifications entrance */
+.chat-notification {
+  animation: notification-in var(--dur-fast) var(--ease-heading);
+}
+
+/* Searching needle indicator (damped oscillation -> slow sweep -> static stalled) */
+.chat-searching {
+  animation: chat-searching-in var(--dur-fast) var(--ease-heading) both;
+}
+
+.chat-searching__needle {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+}
+
+.chat-searching--searching .chat-searching__needle {
+  animation: chat-needle-search var(--dur-search) var(--ease-search) infinite;
+}
+
+.chat-searching--slow .chat-searching__needle {
+  animation: chat-needle-slow calc(var(--dur-search) * 2) var(--ease-search) infinite;
+}
+
+.chat-searching--stalled .chat-searching__needle {
+  animation: none;
+  transform: rotate(-14deg);
+}
+
+.chat-searching--locking .chat-searching__needle {
+  animation: none;
+  transform: rotate(0deg);
+}
+
+/* Tool route calm label symmetric enter/exit beside needle */
+.chat-searching__tool {
+  animation: chat-tool-in var(--dur-fast) var(--ease-heading) both;
+}
+
+.chat-searching__tool--exiting {
+  pointer-events: none;
+  animation: chat-tool-out var(--dur-fast) var(--ease-heading) forwards;
+}
+
+/* Empty state: one-shot 900ms dial needle turn toward input box + 40ms staggered suggestions */
+.chat-empty__needle {
+  transform-box: view-box;
+  transform-origin: 32px 32px;
+  animation: chat-empty-turn 900ms var(--ease-compass) 120ms both;
+}
+
+.chat-suggestion {
+  animation: chat-suggestion-in var(--dur-lock) var(--ease-heading)
+    calc(180ms + var(--si, 0) * 40ms) both;
+}
+
+/* In-chat reconnect strip (symmetric enter/exit + reconnectMs progress line) */
+.chat-reconnect {
+  animation: chat-reconnect-in var(--dur-fast) var(--ease-heading) both;
+}
+
+.chat-reconnect--exiting {
+  pointer-events: none;
+  animation: chat-reconnect-out 220ms var(--ease-heading) forwards;
+}
+
+.chat-reconnect--reconnecting .chat-reconnect__bar {
+  animation: chat-reconnect-sweep var(--reconnect-ms, 2000ms) var(--ease-heading) infinite;
+}
+
+.chat-reconnect--reconnected .chat-reconnect__bar {
+  animation: none;
+  transform: scaleX(1);
+}
+
+/* Unread "new message" pill symmetric enter/exit */
+.chat-unread-pill {
+  animation: chat-unread-in var(--dur-fast) var(--ease-heading) both;
+}
+
+.chat-unread-pill--exiting {
+  pointer-events: none;
+  animation: chat-unread-out 180ms var(--ease-heading) forwards;
+}
+
+/* Connection status dot compositor-only pulse ring */
+.status-dot--ok::after {
+  animation: status-ring 2.6s var(--ease-out) infinite;
+}
+
+/* Accordion chevron rotation & staggered rail card reveal */
+.rail-card {
+  animation: rail-card-enter var(--dur-base) var(--ease-out)
+    calc(var(--card-index, 0) * 50ms) both;
+}
+
+@media (max-width: 900px) {
+  .rail:not(.rail--open) .rail-card {
+    animation: none;
+  }
+
+  .rail--open .rail-card {
+    animation: rail-card-enter var(--dur-base) var(--ease-out)
+      calc(var(--card-index, 0) * 50ms) both;
+  }
+}
+
+.rail-card__chevron,
+.pkeys-group-header__chevron,
+.plugin-prompt-toggle__chevron {
+  transition: transform var(--dur-lock) var(--ease-lock);
+}
+
+.rail-card__header[aria-expanded="true"] .rail-card__chevron,
+.pkeys-group-header[aria-expanded="true"] .pkeys-group-header__chevron,
+.plugin-prompt-toggle[aria-expanded="true"] .plugin-prompt-toggle__chevron {
+  transform: rotate(90deg);
+}
+
+/* Quiet unsaved indicator symmetric enter/exit */
+.rail-card__unsaved,
+.pkeys-group-header__unsaved {
+  animation: rail-unsaved-in var(--dur-fast) var(--ease-heading) both;
+}
+
+.rail-card__unsaved--exiting,
+.pkeys-group-header__unsaved--exiting {
+  pointer-events: none;
+  animation: rail-unsaved-out var(--dur-fast) var(--ease-heading) forwards;
+}
+
+/* PluginKeys save success: mini-indicator lock + one-shot seal stamp (<=240ms) */
+.pkeys-group-header__meta--locked {
+  animation: pkeys-meta-lock var(--dur-lock) var(--ease-lock) 1 both;
+}
+
+.pkeys-group-header__seal--stamped {
+  animation: pkeys-seal-stamp var(--dur-lock) var(--ease-lock) 1 both;
+}
+
+/* GmailAccounts & PluginsPanel symmetric row enter/exit */
+.gmail-accounts__item--enter,
+.plugin-row--enter {
+  animation: rail-row-in var(--dur-fast) var(--ease-heading) both;
+}
+
+.gmail-accounts__item--exiting,
+.plugin-row--exiting,
+.plugin-group--exiting {
+  pointer-events: none;
+  animation: rail-row-out var(--dur-fast) var(--ease-heading) forwards;
+}
+
+.pkeys-group-body,
+.plugin-prompt,
+.status-error {
+  animation: rail-panel-in var(--dur-fast) var(--ease-out);
+}
+
+/* Lightbox backdrop & image scale entrance */
+.chat-lightbox {
+  animation: lightbox-backdrop var(--dur-fast) var(--ease-out);
+}
+
+.chat-lightbox__img {
+  animation: lightbox-zoom var(--dur-fast) var(--ease-out);
+}
+
+.chat-lightbox__actions {
+  animation: lightbox-actions var(--dur-fast) var(--ease-out);
+}
+
+/* Consistent tactile button press feedback (transform only) */
+.rail-close {
+  transition:
+    border-color var(--dur-instant) var(--ease-out),
+    color var(--dur-instant) var(--ease-out),
+    transform var(--dur-instant) var(--ease-out);
+}
+
+.rail-close:active {
+  transform: scale(0.94);
+}
+
+.rail-card__header {
+  transition:
+    background var(--dur-instant) var(--ease-out),
+    color var(--dur-instant) var(--ease-out);
+}
+
+.plugin-name {
+  transition:
+    color var(--dur-instant) var(--ease-out),
+    transform var(--dur-instant) var(--ease-out);
+}
+
+.plugin-name:active {
+  transform: scale(0.99);
+}
+
+/* ---------- 4. Compositor-Only Keyframes ---------- */
+@keyframes header-crossfade-in {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes header-crossfade-out {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes header-emblem-lock {
+  0% {
+    transform: rotate(6deg);
+  }
+  50% {
+    transform: rotate(-1.5deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes header-reconnect-sweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(-100%, 0, 0);
+  }
+  12% {
+    opacity: 0.95;
+  }
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(180%, 0, 0);
+  }
+}
+
+@keyframes status-ring {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.6);
+  }
+  70% {
+    opacity: 0;
+    transform: scale(2);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2);
+  }
+}
+
+@keyframes chat-user-settle {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes chat-meridian-draw {
+  0% {
+    opacity: 0.2;
+    transform: scaleY(0);
+  }
+  100% {
+    opacity: 0.38;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes chat-block-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(-4px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes chat-searching-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(-4px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes chat-tool-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(-4px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes chat-tool-out {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(4px, 0, 0);
+  }
+}
+
+@keyframes chat-needle-search {
+  0%,
+  100% {
+    transform: rotate(-18deg);
+  }
+  32% {
+    transform: rotate(15deg);
+  }
+  58% {
+    transform: rotate(-7deg);
+  }
+  78% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes chat-needle-slow {
+  0%,
+  100% {
+    transform: rotate(-10deg);
+  }
+  50% {
+    transform: rotate(10deg);
+  }
+}
+
+@keyframes chat-empty-turn {
+  0% {
+    transform: rotate(12deg);
+  }
+  100% {
+    transform: rotate(-22deg);
+  }
+}
+
+@keyframes chat-suggestion-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes chat-reconnect-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -100%, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes chat-reconnect-out {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -100%, 0);
+  }
+}
+
+@keyframes chat-reconnect-sweep {
+  0% {
+    transform: scaleX(0);
+    opacity: 0.92;
+  }
+  88% {
+    transform: scaleX(1);
+    opacity: 0.92;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0.28;
+  }
+}
+
+@keyframes chat-unread-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes chat-unread-out {
+  0% {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, 8px, 0);
+  }
+}
+
+@keyframes chat-reduced-fade {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes notification-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes emblem-compass-turn {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes emblem-cane-sway {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(1.5deg);
+  }
+  75% {
+    transform: rotate(-1.5deg);
+  }
+}
+
+@keyframes emblem-tip-breathe {
+  0%,
+  100% {
+    opacity: 0.78;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes emblem-tip-wave {
+  0% {
+    opacity: 0.78;
+    transform: scale(0.85);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+@keyframes lightbox-backdrop {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes lightbox-zoom {
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes lightbox-actions {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rail-card-enter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes rail-panel-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rail-unsaved-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(4px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes rail-unsaved-out {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(4px, 0, 0);
+  }
+}
+
+@keyframes pkeys-meta-lock {
+  0% {
+    transform: translate3d(0, -1px, 0) scale(0.98);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes pkeys-seal-stamp {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.8);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes rail-row-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes rail-row-out {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+/* ---------- 5. Voice Dial (Canvas 2D / Lite static SVG) & #voice-panel Overlay ---------- */
+.voice-dial {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: var(--text);
+  user-select: none;
+  pointer-events: none;
+}
+
+.voice-dial__canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.voice-dial__lite-svg {
+  width: 88%;
+  height: 88%;
+  display: block;
+  pointer-events: none;
+}
+
+.voice-dial__emblem-anchor {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 50.7%;
+  height: 50.7%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* Fixed FLIP flight emblem layer (close -> header & panel <-> dock) */
+.voice-flight-emblem {
+  position: fixed;
+  z-index: 85;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  color: var(--text);
+}
+
+.voice-flight-emblem .emblem,
+.voice-flight-emblem .emblem__svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* #voice-panel near-fullscreen optical glass overlay */
+.voice-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: clamp(12px, 2.4vw, 28px);
+}
+
+.voice-panel__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: var(--scrim);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  animation: lightbox-backdrop var(--dur-fast) var(--ease-out);
+}
+
+.voice-panel__surface {
+  position: relative;
+  z-index: 1;
+  width: min(920px, 100%);
+  height: min(740px, 100%);
+  max-height: calc(100dvh - 24px);
+  padding: clamp(16px, 2.4vw, 26px) clamp(18px, 3vw, 32px);
+  border-radius: 26px;
+  background: var(--surface-glass-strong);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 0 var(--edge-highlight), var(--shadow-panel);
+  display: grid;
+  grid-template-rows: auto minmax(220px, 1fr) minmax(110px, 190px) auto;
+  gap: 14px;
+  outline: none;
+  overflow: hidden;
+  animation: voice-surface-in var(--dur-base) var(--ease-out);
+}
+
+.voice-panel__header {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.voice-panel__heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.voice-panel__title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text);
+}
+
+.voice-panel__badge {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-data);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.voice-panel__badge--demo {
+  border: 1px solid var(--border);
+  background: var(--accent-iris-soft);
+  color: var(--accent-iris);
+}
+
+.voice-panel__badge--muted {
+  border: 1px solid var(--err);
+  background: var(--err-soft);
+  color: var(--err);
+}
+
+.voice-panel__header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.voice-panel__icon-btn,
+.voice-panel__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--text-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    border-color var(--dur-instant) var(--ease-out),
+    color var(--dur-instant) var(--ease-out),
+    transform var(--dur-instant) var(--ease-out);
+}
+
+.voice-panel__icon-btn:hover,
+.voice-panel__close:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.voice-panel__icon-btn:active,
+.voice-panel__close:active {
+  transform: scale(0.94);
+}
+
+/* Wake/manual bridge opening: opacity-only surface fade kept stable via --bridged (no re-trigger at 650ms) */
+.voice-panel--bridged .voice-panel__backdrop,
+.voice-panel--opening .voice-panel__backdrop {
+  animation: lightbox-backdrop 220ms var(--ease-heading) both;
+}
+
+.voice-panel--bridged .voice-panel__surface,
+.voice-panel--opening .voice-panel__surface {
+  animation: voice-surface-bridge-in 240ms var(--ease-heading) both;
+}
+
+.voice-panel--opening-fallback .voice-panel__surface {
+  animation: voice-surface-in var(--dur-base) var(--ease-out);
+}
+
+.voice-panel--minimizing {
+  pointer-events: none;
+}
+
+.voice-panel--minimizing .voice-panel__backdrop {
+  animation: voice-backdrop-out 260ms var(--ease-heading) forwards;
+}
+
+.voice-panel--minimizing .voice-panel__surface {
+  animation: voice-surface-minimize 260ms var(--ease-heading) forwards;
+}
+
+.voice-panel--closing {
+  pointer-events: none;
+}
+
+.voice-panel--closing .voice-panel__backdrop {
+  animation: voice-backdrop-out 340ms var(--ease-heading) forwards;
+}
+
+.voice-panel--closing .voice-panel__surface {
+  animation: voice-surface-close 300ms var(--ease-heading) forwards;
+}
+
+.voice-panel--closing-fallback {
+  pointer-events: none;
+}
+
+.voice-panel--closing-fallback .voice-panel__backdrop {
+  animation: voice-backdrop-out 200ms var(--ease-heading) forwards;
+}
+
+.voice-panel--closing-fallback .voice-panel__surface {
+  animation: voice-surface-close 200ms var(--ease-heading) forwards;
+}
+
+.wake-toast {
+  animation: wake-toast-in var(--dur-fast) var(--ease-heading) both;
+}
+
+.wake-toast.exiting {
+  animation: wake-toast-out 180ms var(--ease-heading) forwards;
+}
+
+.voice-panel__center {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 0;
+  overflow: visible;
+}
+
+.voice-panel__stage {
+  position: relative;
+  z-index: 1;
+  width: clamp(210px, 34vmin, 310px);
+  height: clamp(210px, 34vmin, 310px);
+  overflow: visible;
+  display: grid;
+  place-items: center;
+}
+
+.voice-panel__status {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-soft);
+  box-shadow: inset 0 1px 0 var(--edge-highlight);
+  font-family: var(--font-data);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.voice-panel__status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.voice-panel__status[data-state="listening"] .voice-panel__status-dot {
+  background: #38d2ff;
+}
+
+.app.theme-light .voice-panel__status[data-state="listening"] .voice-panel__status-dot {
+  background: #0e78c2;
+}
+
+@media (prefers-color-scheme: light) {
+  .app.theme-system .voice-panel__status[data-state="listening"] .voice-panel__status-dot {
+    background: #0e78c2;
+  }
+}
+
+.voice-panel__status[data-state="thinking"] .voice-panel__status-dot {
+  background: var(--accent-iris);
+}
+
+.voice-panel__status[data-state="speaking"] .voice-panel__status-dot {
+  background: var(--live);
+}
+
+/* Scrolling live transcript stream */
+.voice-panel__transcript {
+  position: relative;
+  z-index: 2;
+  width: min(680px, 100%);
+  margin: 0 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 18px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-sunken);
+  border: 1px solid var(--border-soft);
+  display: flex;
+  flex-direction: column;
+}
+
+.voice-panel__transcript-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.voice-transcript-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex-shrink: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  animation: voice-line-in var(--dur-fast) var(--ease-out);
+}
+
+.voice-transcript-item--user {
+  align-self: flex-end;
+  max-width: 86%;
+  background: var(--accent-soft);
+  border: 1px solid var(--border-soft);
+  text-align: right;
+}
+
+.voice-transcript-item--assistant {
+  align-self: flex-start;
+  max-width: 88%;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  text-align: left;
+}
+
+.voice-transcript-item__role {
+  font-family: var(--font-data);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.voice-transcript-item--user .voice-transcript-item__role {
+  color: var(--accent);
+}
+
+.voice-transcript-item__text {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  color: var(--text);
+  transition:
+    opacity 150ms var(--ease-heading),
+    color 150ms var(--ease-heading);
+}
+
+.voice-transcript-item--interim .voice-transcript-item__text {
+  color: var(--text-muted);
+  font-style: italic;
+  opacity: 0.72;
+}
+
+.voice-transcript-item--final .voice-transcript-item__text {
+  color: var(--text);
+  font-style: normal;
+  font-weight: 500;
+  opacity: 1;
+  animation: voice-transcript-sharpen 150ms var(--ease-heading) both;
+}
+
+.voice-panel__transcript-empty {
+  margin: auto;
+  color: var(--text-faint);
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+/* Bottom control dock */
+.voice-panel__dock {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.voice-panel__controls {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.voice-dock-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--text);
+  font-size: 0.86rem;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 var(--edge-highlight);
+  transition:
+    border-color var(--dur-instant) var(--ease-out),
+    background var(--dur-instant) var(--ease-out),
+    color var(--dur-instant) var(--ease-out),
+    transform var(--dur-instant) var(--ease-out);
+}
+
+.voice-dock-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.voice-dock-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.voice-dock-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.voice-dock-btn--muted {
+  border-color: var(--err);
+  background: var(--err-soft);
+  color: var(--err);
+}
+
+.voice-dock-btn--muted:hover:not(:disabled) {
+  border-color: var(--err);
+  background: var(--err-soft);
+}
+
+.voice-dock-btn--end {
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+
+.voice-dock-btn--end:hover:not(:disabled) {
+  border-color: var(--err);
+  background: var(--err-soft);
+  color: var(--err);
+}
+
+.voice-panel__hint {
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  color: var(--text-faint);
+}
+
+/* Voice error banner + retry action */
+.voice-panel__error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: min(560px, 100%);
+  padding: 9px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--err);
+  background: var(--err-soft);
+  color: var(--err);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.voice-panel__error-text {
+  margin: 0;
+  word-break: break-word;
+}
+
+.voice-panel__retry-btn {
+  flex-shrink: 0;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--err);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background var(--dur-instant) var(--ease-out),
+    transform var(--dur-instant) var(--ease-out);
+}
+
+.voice-panel__retry-btn:hover {
+  background: var(--surface-raised);
+}
+
+.voice-panel__retry-btn:active {
+  transform: scale(0.96);
+}
+
+/* Voice confirmation modal (layered above voice panel) */
+.voice-confirm-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: var(--scrim);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: lightbox-backdrop var(--dur-fast) var(--ease-out);
+}
+
+.voice-confirm-card {
+  width: min(420px, 100%);
+  padding: 20px 22px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--live);
+  box-shadow: inset 0 1px 0 var(--edge-highlight), var(--shadow-panel);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: voice-surface-in var(--dur-fast) var(--ease-out);
+}
+
+.voice-confirm-card__title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--live);
+  letter-spacing: 0.02em;
+}
+
+.voice-confirm-card__text {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.voice-confirm-card__countdown {
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: 0.74rem;
+  color: var(--text-faint);
+}
+
+.voice-confirm-card__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.voice-confirm-btn {
+  height: 36px;
+  padding: 0 18px;
+  border-radius: var(--radius-sm);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-instant) var(--ease-out),
+    background var(--dur-instant) var(--ease-out),
+    transform var(--dur-instant) var(--ease-out);
+}
+
+.voice-confirm-btn:active {
+  transform: scale(0.96);
+}
+
+.voice-confirm-btn--no {
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--text);
+}
+
+.voice-confirm-btn--no:hover {
+  border-color: var(--err);
+  background: var(--err-soft);
+  color: var(--err);
+}
+
+.voice-confirm-btn--yes {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.voice-confirm-btn--yes:hover {
+  opacity: 0.92;
+}
+
+/* Mini voice dock pill (shown when voice panel is minimized; CSS-only, zero canvas) */
+.voice-dock {
+  --dock-tone: var(--accent);
+  position: fixed;
+  left: 50%;
+  bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  z-index: 60;
+  width: min(620px, calc(100vw - 32px));
+  transform: translate3d(-50%, 0, 0);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 8px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-glass-strong);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 0 var(--edge-highlight), var(--shadow-panel);
+  cursor: pointer;
+  user-select: none;
+  animation: voice-dock-in 240ms var(--ease-heading) both;
+  transition: border-color var(--dur-instant) var(--ease-out);
+}
+
+.voice-dock:hover {
+  border-color: var(--accent);
+}
+
+.voice-dock--listening {
+  --dock-tone: var(--accent);
+}
+
+.voice-dock--thinking {
+  --dock-tone: var(--accent-iris);
+}
+
+.voice-dock--speaking {
+  --dock-tone: var(--live);
+}
+
+.voice-dock--confirm {
+  border-color: var(--accent);
+}
+
+.voice-dock--error {
+  border-color: var(--err);
+  background: linear-gradient(
+      90deg,
+      var(--err-soft) 0%,
+      transparent 55%
+    ),
+    var(--surface-glass-strong);
+}
+
+.voice-dock--error:hover {
+  border-color: var(--err);
+}
+
+.voice-dock--exiting {
+  pointer-events: none;
+  animation: voice-dock-out 240ms var(--ease-heading) forwards;
+}
+
+.voice-dock__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.voice-dock__main:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-pill);
+}
+
+.voice-dock__dial {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+
+.voice-dock__dial--hidden {
+  opacity: 0;
+}
+
+/* Leaf node ONLY for --voice-level (inherits: false) -> zero subtree style recalc */
+.voice-dock__dial-level {
+  --voice-level: 0;
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  border: 1.5px solid var(--dock-tone);
+  opacity: calc(0.24 + var(--voice-level, 0) * 0.62);
+  transform: scale(calc(0.95 + var(--voice-level, 0) * 0.18));
+  pointer-events: none;
+}
+
+.voice-dock--muted .voice-dock__dial-level {
+  opacity: 0.16;
+  transform: scale(0.94);
+}
+
+.voice-dock__dial-ring {
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  opacity: 0.78;
+}
+
+.voice-dock--speaking .voice-dock__dial-ring {
+  border-color: var(--live);
+  opacity: 0.72;
+}
+
+.voice-dock__dial-emblem {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.voice-dock__info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.voice-dock__top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: nowrap;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.voice-dock__live-text {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.voice-dock__state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-soft);
+  font-family: var(--font-data);
+  font-size: 0.67rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.voice-dock__state-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.voice-dock__state[data-state="listening"] .voice-dock__state-dot {
+  background: #38d2ff;
+}
+
+.app.theme-light .voice-dock__state[data-state="listening"] .voice-dock__state-dot {
+  background: #0e78c2;
+}
+
+@media (prefers-color-scheme: light) {
+  .app.theme-system .voice-dock__state[data-state="listening"] .voice-dock__state-dot {
+    background: #0e78c2;
+  }
+}
+
+.voice-dock__state[data-state="thinking"] .voice-dock__state-dot {
+  background: var(--accent-iris);
+}
+
+.voice-dock__state[data-state="speaking"] .voice-dock__state-dot {
+  background: var(--live);
+}
+
+.voice-dock__badge {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-data);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.voice-dock__badge--muted {
+  border: 1px solid var(--err);
+  background: var(--err-soft);
+  color: var(--err);
+}
+
+.voice-dock__badge--confirm {
+  border: 1px solid var(--live);
+  background: var(--live-soft);
+  color: var(--live);
+  animation: voice-dock-pulse 1.6s var(--ease-in-out) infinite;
+}
+
+.voice-dock__badge--tool {
+  border: 1px solid var(--accent-iris);
+  background: var(--accent-iris-soft);
+  color: var(--accent-iris);
+}
+
+.voice-panel__tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.voice-panel__tool-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--accent-iris);
+  background: var(--accent-iris-soft);
+  color: var(--accent-iris);
+  font-family: var(--font-data);
+  font-size: 0.72rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.voice-panel__tool-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-iris);
+  animation: voice-dock-pulse 1.3s var(--ease-in-out) infinite;
+}
+
+.voice-dock__sub {
+  display: block;
+  font-size: 0.78rem;
+  line-height: 1.3;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.voice-dock__sub-role {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.voice-dock__sub--error {
+  color: var(--err);
+  font-weight: 500;
+}
+
+.voice-dock__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.voice-dock__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--text-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    border-color var(--dur-instant) var(--ease-out),
+    background var(--dur-instant) var(--ease-out),
+    color var(--dur-instant) var(--ease-out),
+    transform var(--dur-instant) var(--ease-out);
+}
+
+.voice-dock__btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.voice-dock__btn:active {
+  transform: scale(0.94);
+}
+
+.voice-dock__btn--muted {
+  border-color: var(--err);
+  background: var(--err-soft);
+  color: var(--err);
+}
+
+.voice-dock__btn--close:hover {
+  border-color: var(--err);
+  background: var(--err-soft);
+  color: var(--err);
+}
+
+@media (max-width: 820px) {
+  .voice-dock {
+    width: calc(100vw - 24px);
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 560px) {
+  .voice-panel {
+    padding: 8px;
+  }
+
+  .voice-panel__surface {
+    border-radius: 18px;
+    padding: 14px 16px 16px;
+    gap: 10px;
+  }
+
+  .voice-panel__stage {
+    width: 204px;
+    height: 204px;
+  }
+
+  .voice-dock-btn {
+    height: 40px;
+    padding: 0 14px;
+    font-size: 0.8rem;
+  }
+
+  .voice-dock {
+    width: calc(100vw - 16px);
+    border-radius: 20px;
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .voice-dock__live-text {
+    font-size: 0.76rem;
+  }
+
+  .voice-dock__btn {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+/* Voice panel & dock keyframes (transform & opacity ONLY) */
+@keyframes voice-surface-bridge-in {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes voice-reduced-in {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes voice-reduced-out {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes voice-surface-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes voice-surface-minimize {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 36px, 0) scale(0.92);
+  }
+}
+
+@keyframes voice-surface-close {
+  0% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.96) translateY(10px);
+  }
+}
+
+@keyframes wake-toast-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, 10px, 0) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+}
+
+@keyframes wake-toast-out {
+  0% {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, 8px, 0) scale(0.97);
+  }
+}
+
+@keyframes voice-backdrop-out {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes voice-dock-in {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes voice-dock-out {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes voice-transcript-sharpen {
+  0% {
+    opacity: 0.72;
+    transform: translate3d(0, 0.5px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes voice-dock-pulse {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes voice-line-in {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Reduced-motion simplification */
+@media (prefers-reduced-motion: reduce) {
+  .emblem--animated .emblem__compass-ticks,
+  .emblem--animated .emblem__sway,
+  .emblem--animated .emblem__tip-breath,
+  .emblem--animated .emblem__wave {
+    animation: none;
+    transform: none;
+  }
+
+  .emblem--animated .emblem__tip-glow {
+    transform: none;
+    opacity: 0.72;
+    transition: none;
+  }
+
+  .emblem--animated .emblem__tip-core {
+    transform: none;
+    opacity: 1;
+    transition: none;
+  }
+
+  .emblem--animated .emblem__tip-spark {
+    opacity: 0.85;
+    transition: none;
+  }
+
+  .emblem--animated .emblem__waves {
+    opacity: 0;
+    transform: none;
+    transition: none;
+  }
+
+  .voice-panel__backdrop,
+  .voice-panel__surface,
+  .voice-panel--bridged .voice-panel__backdrop,
+  .voice-panel--bridged .voice-panel__surface,
+  .voice-panel--opening .voice-panel__backdrop,
+  .voice-panel--opening .voice-panel__surface,
+  .voice-panel--opening-fallback .voice-panel__surface {
+    animation: voice-reduced-in 150ms ease-out both !important;
+  }
+
+  .voice-panel--closing .voice-panel__backdrop,
+  .voice-panel--closing .voice-panel__surface,
+  .voice-panel--closing-fallback .voice-panel__backdrop,
+  .voice-panel--closing-fallback .voice-panel__surface {
+    animation: voice-reduced-out 150ms ease-out forwards !important;
+  }
+
+  .voice-dock,
+  .voice-dock--exiting,
+  .voice-dock__badge--confirm,
+  .voice-panel__tool-dot,
+  .wake-toast,
+  .wake-toast.exiting,
+  .voice-panel--minimizing .voice-panel__backdrop,
+  .voice-panel--minimizing .voice-panel__surface,
+  .voice-transcript-item--final .voice-transcript-item__text,
+  .rail-card,
+  .rail--open .rail-card,
+  .pkeys-group-body,
+  .plugin-prompt,
+  .status-error,
+  .pkeys-group-header__meta--locked,
+  .rail-card__unsaved--exiting,
+  .pkeys-group-header__unsaved--exiting,
+  .gmail-accounts__item--exiting,
+  .plugin-row--exiting,
+  .plugin-group--exiting,
+  .chat-searching__tool--exiting {
+    animation: none !important;
+  }
+
+  .header-brand--wake-aimed .emblem__needle,
+  .voice-flight-emblem--aimed .emblem__needle {
+    transform: rotate(0deg) !important;
+  }
+
+  .emblem__wake-wave {
+    display: none !important;
+    animation: none !important;
+  }
+
+  /* Reduced-motion: 150ms opacity-only feedback (no displacement) */
+  .rail-card__collapse,
+  .rail-card__collapse--open,
+  .toggle__track,
+  .toggle__thumb,
+  .rail-segmented__thumb,
+  .rail-segmented__btn {
+    transition: opacity 150ms ease-out !important;
+  }
+
+  .rail-card__unsaved,
+  .pkeys-group-header__unsaved,
+  .pkeys-group-header__seal--stamped,
+  .gmail-accounts__item--enter,
+  .plugin-row--enter,
+  .chat-searching__tool {
+    animation-name: chat-reduced-fade !important;
+    animation-duration: 150ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    animation-timing-function: ease-out !important;
+  }
+
+  .voice-dock__dial-level {
+    transform: none;
+    opacity: 0.45;
+  }
+
+  .voice-dial {
+    transition: opacity 150ms ease-out;
+  }
+
+  /* Chat reduced-motion: 150ms opacity-only fade (no displacement, no loops) */
+  .chat-msg--user.chat-msg--enter,
+  .chat-msg--assistant.chat-msg--enter > .chat-meridian,
+  .chat-msg__block--enter,
+  .chat-searching,
+  .chat-suggestion,
+  .chat-reconnect,
+  .chat-unread-pill {
+    animation-name: chat-reduced-fade !important;
+    animation-duration: 150ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    animation-timing-function: ease-out !important;
+  }
+
+  .chat-reconnect--exiting,
+  .chat-unread-pill--exiting,
+  .chat-empty__needle,
+  .chat-searching__needle,
+  .chat-reconnect--reconnecting .chat-reconnect__bar {
+    animation: none !important;
+  }
+
+  .chat-empty__needle {
+    transform: rotate(-22deg);
+  }
+
+  .chat-searching--searching .chat-searching__needle {
+    transform: rotate(-14deg);
+  }
+
+  .chat-searching--slow .chat-searching__needle {
+    transform: rotate(-8deg);
+  }
+
+  .chat-searching--stalled .chat-searching__needle {
+    transform: rotate(-22deg);
+  }
+
+  .chat-searching--locking .chat-searching__needle {
+    transform: rotate(0deg);
+  }
+
+  .chat-reconnect--reconnecting .chat-reconnect__bar {
+    transform: scaleX(0.45);
+  }
+
+  /* Header reduced-motion: no compass drift, no sweep, opacity-only <=150ms cross-fade */
+  :root.theme-iris-transition::view-transition-new(root) {
+    animation: none !important;
+  }
+
+  .header-brand .emblem__compass,
+  .header-brand--drifted .emblem__compass,
+  .header-brand--drifted-static .emblem__compass,
+  .header-brand--locking .emblem__compass {
+    transform: rotate(0deg) !important;
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .header-reconnect-sweep::after {
+    animation: none !important;
+    display: none;
+  }
+
+  .header-theme-btn__icon {
+    transition: opacity 140ms ease-out !important;
+  }
+
+  .header-theme-btn__icon--sun.header-theme-btn__icon--hidden,
+  .header-theme-btn__icon--moon.header-theme-btn__icon--hidden {
+    transform: none;
+  }
+
+  .header-connection__text--entering,
+  .header-connection__text--exiting {
+    animation-duration: 140ms !important;
+    animation-iteration-count: 1 !important;
+    animation-timing-function: ease-out !important;
+  }
+}
+
+/* ---------- 6. Lite Mode Overrides ---------- */
+.app.perf-lite .chat-msg--user.chat-msg--enter,
+.app.perf-lite .chat-msg--assistant.chat-msg--enter > .chat-meridian,
+.app.perf-lite .chat-msg__block--enter,
+.app.perf-lite .chat-searching,
+.app.perf-lite .chat-searching__needle,
+.app.perf-lite .chat-empty__needle,
+.app.perf-lite .chat-suggestion,
+.app.perf-lite .chat-reconnect,
+.app.perf-lite .chat-reconnect--exiting,
+.app.perf-lite .chat-reconnect__bar,
+.app.perf-lite .chat-unread-pill,
+.app.perf-lite .chat-unread-pill--exiting,
+.app.perf-lite .chat-notification,
+.app.perf-lite .emblem,
+.app.perf-lite .emblem *,
+.app.perf-lite .chat-lightbox,
+.app.perf-lite .chat-lightbox__img,
+.app.perf-lite .chat-lightbox__actions,
+.app.perf-lite .rail-card,
+.app.perf-lite .rail--open .rail-card,
+.app.perf-lite .pkeys-group-body,
+.app.perf-lite .plugin-prompt,
+.app.perf-lite .status-error,
+.app.perf-lite .voice-panel__backdrop,
+.app.perf-lite .voice-panel__surface,
+.app.perf-lite .voice-panel--bridged .voice-panel__backdrop,
+.app.perf-lite .voice-panel--bridged .voice-panel__surface,
+.app.perf-lite .voice-panel--opening .voice-panel__backdrop,
+.app.perf-lite .voice-panel--opening .voice-panel__surface,
+.app.perf-lite .voice-panel--opening-fallback .voice-panel__surface,
+.app.perf-lite .voice-panel--minimizing .voice-panel__backdrop,
+.app.perf-lite .voice-panel--minimizing .voice-panel__surface,
+.app.perf-lite .voice-panel--closing .voice-panel__backdrop,
+.app.perf-lite .voice-panel--closing .voice-panel__surface,
+.app.perf-lite .voice-panel--closing-fallback .voice-panel__backdrop,
+.app.perf-lite .voice-panel--closing-fallback .voice-panel__surface,
+.app.perf-lite .wake-toast,
+.app.perf-lite .wake-toast.exiting,
+.app.perf-lite .voice-dock,
+.app.perf-lite .voice-dock--exiting,
+.app.perf-lite .voice-dock__badge--confirm,
+.app.perf-lite .voice-panel__tool-dot,
+.app.perf-lite .voice-transcript-item,
+.app.perf-lite .voice-transcript-item--final .voice-transcript-item__text,
+.app.perf-lite .voice-confirm-backdrop,
+.app.perf-lite .voice-confirm-card,
+.app.perf-lite .chat-searching__tool,
+.app.perf-lite .chat-searching__tool--exiting,
+.app.perf-lite .rail-card__unsaved,
+.app.perf-lite .rail-card__unsaved--exiting,
+.app.perf-lite .pkeys-group-header__unsaved,
+.app.perf-lite .pkeys-group-header__unsaved--exiting,
+.app.perf-lite .pkeys-group-header__meta--locked,
+.app.perf-lite .pkeys-group-header__seal--stamped,
+.app.perf-lite .gmail-accounts__item--enter,
+.app.perf-lite .gmail-accounts__item--exiting,
+.app.perf-lite .plugin-row--enter,
+.app.perf-lite .plugin-row--exiting,
+.app.perf-lite .plugin-group--exiting {
+  animation: none;
+  will-change: auto;
+}
+
+/* Lite mode preserves static semantic needle & indicator positions */
+.app.perf-lite .chat-empty__needle {
+  transform: rotate(-22deg);
+}
+
+.app.perf-lite .chat-searching--searching .chat-searching__needle {
+  transform: rotate(-14deg);
+}
+
+.app.perf-lite .chat-searching--slow .chat-searching__needle {
+  transform: rotate(-8deg);
+}
+
+.app.perf-lite .chat-searching--stalled .chat-searching__needle {
+  transform: rotate(-22deg);
+}
+
+.app.perf-lite .chat-searching--locking .chat-searching__needle {
+  transform: rotate(0deg);
+}
+
+.app.perf-lite .chat-reconnect--reconnecting .chat-reconnect__bar {
+  transform: scaleX(0.45);
+}
+
+.app.perf-lite .header-brand .emblem__compass {
+  transition: none;
+  animation: none;
+}
+
+.app.perf-lite .header-brand--drifted .emblem__compass,
+.app.perf-lite .header-brand--drifted-static .emblem__compass {
+  transform: rotate(6deg);
+}
+
+.app.perf-lite .header-brand--wake-aimed .emblem__needle {
+  transform: rotate(-22deg);
+  transition: none;
+  animation: none;
+}
+
+.app.perf-lite .emblem__wake-wave {
+  display: none;
+  animation: none;
+}
+
+.app.perf-lite .header-reconnect-sweep::after {
+  animation: none;
+  display: none;
+}
+
+.app.perf-lite .header-theme-btn__icon,
+.app.perf-lite .rail-segmented__btn,
+.app.perf-lite .rail-segmented__thumb,
+.app.perf-lite .toggle__track,
+.app.perf-lite .toggle__thumb,
+.app.perf-lite .rail-card__chevron,
+.app.perf-lite .pkeys-group-header__chevron,
+.app.perf-lite .plugin-prompt-toggle__chevron,
+.app.perf-lite .pkeys-icon-btn {
+  transition: none;
+}
+
+.app.perf-lite .header-connection__text--entering,
+.app.perf-lite .header-connection__text--exiting {
+  animation: none;
+}
+
+.app.perf-lite .chat-send__icon,
+.app.perf-lite .chat-suggestion,
+.app.perf-lite .chat-suggestion__arrow,
+.app.perf-lite .rail-card__collapse {
+  transition: none;
+}
+
+.app.perf-lite .voice-dock {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.app.perf-lite .voice-dock__dial-level {
+  transform: none;
+  opacity: 0.45;
+}
+
+.app.perf-lite .emblem--animated .emblem__tip-glow {
+  transform: none;
+  opacity: 0.72;
+  transition: none;
+}
+
+.app.perf-lite .emblem--animated .emblem__tip-core {
+  transform: none;
+  opacity: 1;
+  transition: none;
+}
+
+.app.perf-lite .emblem--animated .emblem__tip-spark {
+  opacity: 0.85;
+  transition: none;
+}
+
+.app.perf-lite .emblem--animated .emblem__waves {
+  opacity: 0;
+  transform: none;
+  transition: none;
+}
+
+.app.perf-lite .status-dot--ok::after {
+  animation: none;
+  display: none;
+}
+
+.app.perf-lite .chat-lightbox {
+  background: rgba(4, 7, 13, 0.94);
+}
+
+.app.perf-lite .chat-lightbox-save,
+.app.perf-lite .chat-lightbox-close {
+  background: #10151f;
+}

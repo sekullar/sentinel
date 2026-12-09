@@ -16,16 +16,22 @@ def lock_computer(query: str = "") -> str:
         return f"ERROR: kilitleme başarısız ({e})"
 
 
+MIN_SHUTDOWN_DELAY = 60
+MAX_SHUTDOWN_DELAY = 3600
+
+
 def request_shutdown(query: str = "") -> str:
     """
     query içinde bir sayı varsa (saniye) o kadar gecikmeyle kapatır,
     yoksa varsayılan 120 saniye kullanılır - kullanıcının fikrini
     değiştirmesi için bir güvenlik penceresi.
+    Kod seviyesinde alt sınır 60 sn, üst sınır 3600 sn olarak zorlanır.
     """
     delay = 120
-    digits = "".join(ch for ch in query if ch.isdigit())
+    digits = "".join(ch for ch in str(query or "") if ch.isdigit())
     if digits:
         delay = int(digits)
+    delay = min(MAX_SHUTDOWN_DELAY, max(MIN_SHUTDOWN_DELAY, delay))
 
     try:
         subprocess.run(["shutdown.exe", "/s", "/t", str(delay)], timeout=10)

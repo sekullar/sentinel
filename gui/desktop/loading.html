@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Sentinel</title>
+<style>
+  :root { --bg:#0f1115; --fg:#e7e9ee; --muted:#8b93a3; --ok:#3ecf8e; --warn:#f5b041; --err:#ef5350; --accent:#6c8cff; }
+  @media (prefers-color-scheme: light) { :root { --bg:#f6f7f9; --fg:#1b1f27; --muted:#5d6574; } }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--fg); font:15px/1.5 "Segoe UI", system-ui, sans-serif; }
+  .wrap { height:100%; display:grid; place-items:center; }
+  .card { width:min(440px, calc(100% - 32px)); text-align:center; }
+  .logo { width:64px; height:64px; margin:0 auto 18px; border-radius:18px; background:linear-gradient(135deg,var(--accent),#9b6cff);
+          animation:pulse 1.8s ease-in-out infinite; }
+  h1 { font-size:22px; margin:0 0 6px; }
+  p { color:var(--muted); margin:0 0 22px; }
+  ul { list-style:none; padding:0; margin:0; text-align:left; }
+  li { display:flex; align-items:center; gap:10px; padding:8px 12px; border-radius:10px; }
+  li + li { margin-top:4px; }
+  .dot { width:9px; height:9px; border-radius:50%; background:var(--muted); flex:none; }
+  .running .dot, .external .dot { background:var(--ok); }
+  .starting .dot { background:var(--warn); animation:blink 1s infinite; }
+  .crashed .dot, .failed .dot { background:var(--err); }
+  .detail { color:var(--muted); font-size:13px; margin-left:auto; text-align:right; }
+  @keyframes pulse { 50% { transform:scale(.92); opacity:.8; } }
+  @keyframes blink { 50% { opacity:.3; } }
+  @media (prefers-reduced-motion: reduce) { .logo, .starting .dot { animation:none; } }
+</style>
+</head>
+<body>
+<div class="wrap"><div class="card">
+  <div class="logo" aria-hidden="true"></div>
+  <h1>Sentinel başlatılıyor</h1>
+  <p>Model ve servisler yükleniyor; ilk açılış bir dakikayı bulabilir.</p>
+  <ul id="list"></ul>
+</div></div>
+<script>
+  const NAMES = { running: "hazır", external: "zaten açık", starting: "açılıyor", stopped: "kapalı", crashed: "yeniden başlatılıyor", failed: "başarısız" };
+  function render(list) {
+    const ul = document.getElementById("list");
+    ul.innerHTML = "";
+    for (const s of list) {
+      const li = document.createElement("li");
+      li.className = s.state;
+      li.innerHTML = '<span class="dot"></span><span class="name"></span><span class="detail"></span>';
+      li.querySelector(".name").textContent = s.label;
+      li.querySelector(".detail").textContent = s.detail || NAMES[s.state] || s.state;
+      ul.appendChild(li);
+    }
+  }
+  if (window.sentinelDesktop) window.sentinelDesktop.onLoadingStatus(render);
+</script>
+</body>
+</html>
