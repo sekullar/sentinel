@@ -373,6 +373,23 @@ def create_app(
         st = await run_in_threadpool(pyramid_plugin.status, bool(check))
         return {"state": st["state"], "message": st["message"], "detail": st["detail"]}
 
+    @app.get("/api/approvals")
+    async def approvals_list():
+        from core import approval_config as ac
+        skipped = await run_in_threadpool(ac.get_skipped)
+        return {"items": [{"name": n, "label": {"tr": v[0], "en": v[1]}, "skip": n in skipped}
+                          for n, v in ac.OPTIONAL.items()]}
+
+    @app.post("/api/approvals/save")
+    async def approvals_save(payload: dict):
+        from core import approval_config as ac
+        names = payload.get("skip", [])
+        if not isinstance(names, list):
+            names = []
+        saved = await run_in_threadpool(ac.set_skipped, [str(n) for n in names])
+        log(f"[WEB] onay atlama ayarı kaydedildi: {sorted(saved)}")
+        return {"skip": sorted(saved)}
+
     @app.post("/api/plugins/save")
     async def save_plugins(payload: dict):
         from core.plugin_config import set_disabled

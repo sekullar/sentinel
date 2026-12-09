@@ -53,6 +53,12 @@ const tr = {
     server_failed: "Pyramid not sunucusu başlamadı, sonra tekrar denenecek.",
     checking: "Pyramid denetleniyor…",
   },
+  approvals: {
+    title: "Onay istemeden çalıştır",
+    hint: "Açık olan eylemler sormadan yapılır, uzaktayken işe yarar. Mail, web ya da WhatsApp'tan okunan içeriğin tetiklediği eylemler yine de sorar.",
+    ask: "Önce sorar",
+    noAsk: "Sormadan yapar",
+  },
   plugins: {
     title: "Eklentiler",
     save: "Kaydet",

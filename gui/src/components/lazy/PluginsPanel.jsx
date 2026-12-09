@@ -9,6 +9,7 @@ import {
 } from "react";
 import { getPluginMeta, useLocale, useT } from "../../i18n/index.jsx";
 import { fetchJson } from "../../lib/api.js";
+import ApprovalSettings from "./ApprovalSettings.jsx";
 import {
   DUR,
   EASE,
@@ -468,6 +469,8 @@ export default function PluginsPanel({ onCountChange, onStatsChange }) {
           })
         )}
       </div>
+
+      <ApprovalSettings />
 
       {selectedPlugin && (
         <div className="plugin-prompt-box">

@@ -2118,3 +2118,16 @@
   line-height: 1.4;
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 }
+
+.approval-box {
+  margin-top: var(--space-3);
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+}
+.approval-box__title { margin: 0 0 2px; font-size: 0.86rem; }
+.approval-box__hint { margin: 0 0 8px; font-size: 0.76rem; color: var(--text-muted); line-height: 1.4; }
+.approval-row { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
+.approval-row__label { flex: 1; font-size: 0.84rem; }
+.approval-row__state { color: var(--text-muted); font-size: 0.72rem; }

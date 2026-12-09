@@ -53,6 +53,12 @@ const en = {
     server_failed: "The Pyramid notes server did not start; it will be retried.",
     checking: "Checking Pyramid…",
   },
+  approvals: {
+    title: "Run without asking",
+    hint: "Enabled actions run without confirmation, handy when you are away. Actions triggered by content read from mail, the web or WhatsApp still ask.",
+    ask: "Asks first",
+    noAsk: "Runs without asking",
+  },
   plugins: {
     title: "Plugins",
     save: "Save",

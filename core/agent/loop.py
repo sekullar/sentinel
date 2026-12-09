@@ -142,7 +142,12 @@ def requires_approval(tool: Optional[Tool], args: Optional[dict], tainted: bool 
     if tool is None:
         return False
     risk = tool.risk_for(args or {})
-    return risk >= APPROVAL_FROM or (bool(tainted) and risk > READ)
+    if bool(tainted) and risk > READ:
+        return True                     # dış içerik okunduysa kullanıcı ayarı ne olursa olsun sorulur
+    if risk >= APPROVAL_FROM:
+        from core.approval_config import is_skipped  # yalnız seçilmiş araçlar için kullanıcı kapatabilir
+        return not is_skipped(tool.name)
+    return False
 
 
 def wrap_untrusted_observation(observation: str) -> str:
